@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Sesión - ArquiComunidad</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+
+  <div class="centered">
+
+    <div class="card login-box">
+      <h1>ArquiComunidad</h1>
+      <h2>Iniciar sesión</h2>
+
+      <form id="loginForm">
+        <label for="user">Usuario o email</label>
+        <input id="user" type="text" required />
+
+        <label for="pass">Contraseña</label>
+        <input id="pass" type="password" required />
+
+        <button type="submit" class="btn">Entrar</button>
+      </form>
+
+      <div class="links">
+        <a href="register.html">Crear cuenta</a> |
+        <a href="index.html">Entrar como invitado</a>
+      </div>
+
+      <p class="muted">¿Olvidaste tu contraseña? (simulado)</p>
+    </div>
+
+  </div>
+
+  <script src="scripts.js"></script>
+
+  <script>
+    if (localStorage.getItem('arqui_session')) {
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const u = document.getElementById('user').value.trim();
+      const p = document.getElementById('pass').value;
+
+      const users = JSON.parse(localStorage.getItem('arqui_users') || '[]');
+      const found = users.find(x => (x.username === u || x.email === u) && x.password === p);
+
+      if (found) {
+        localStorage.setItem('arqui_session', JSON.stringify({ username: found.username, name: found.name }));
+        window.location.href = 'index.html';
+      } else {
+        alert('Usuario o contraseña incorrectos. Puedes crear una cuenta.');
+      }
+    });
+  </script>
+
+</body>
+</html>
+

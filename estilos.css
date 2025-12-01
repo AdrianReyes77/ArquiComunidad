@@ -1,0 +1,267 @@
+/* ===========================
+   TIPOGRAFÍAS (Opción C)
+   =========================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap');
+
+/* Titulares estilo Apple */
+h1, h2, h3, h4{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Texto general */
+body{
+  font-family: "Inter", sans-serif;
+}
+
+/* ===========================
+   VARIABLES
+   =========================== */
+:root{
+  --bg:#f4f7fc;                   
+  --card:#ffffff;                 
+  --accent:#4a90e2;               
+  --accent-dark:#3a78c3;
+  --muted:#566;
+  --radius:14px;
+  --shadow:0 6px 18px rgba(0,0,0,0.10);
+  --shadow-hover:0 10px 26px rgba(0,0,0,0.14);
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:#111;
+}
+
+/* ===========================
+   CONTENEDORES
+   =========================== */
+
+.container{
+  max-width:1100px;
+  margin:0 auto;
+  padding:20px;
+}
+
+/* Centrado general solo para LOGIN */
+.centered{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+/* ===========================
+   HEADER
+   =========================== */
+
+.topbar{
+  background:#ffffff;
+  padding:12px 0;
+  box-shadow:var(--shadow);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.topbar .container{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0;
+  font-size:1.7rem;
+  color:#1d2d3a;
+}
+
+/* Logo general */
+.logo{
+  width:42px;
+  height:42px;
+  border-radius:10px;
+  object-fit:cover;
+}
+
+/* NAV */
+
+.topbar nav a{
+  color:#1d2d3a;
+  text-decoration:none;
+  font-weight:500;
+  margin-left:18px;
+  padding:6px 10px;
+  border-radius:8px;
+  transition:0.2s;
+}
+
+.topbar nav a:hover{
+  background:#e6eefb;
+}
+
+/* ===========================
+   TARJETAS Y FORMULARIOS
+   =========================== */
+
+.card, .panel{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:24px;
+  box-shadow:var(--shadow);
+}
+
+.login-box{
+  width:380px;
+}
+
+/* Inputs */
+input, textarea, select{
+  width:100%;
+  padding:12px;
+  border:1px solid #ced8ea;
+  background:white;
+  border-radius:10px;
+  margin-top:6px;
+  font-size:0.95rem;
+  transition:0.2s;
+}
+
+input:focus, textarea:focus, select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(74,144,226,0.20);
+  outline:none;
+}
+
+textarea{
+  min-height:90px;
+  resize:vertical;
+}
+
+/* ===========================
+   BOTONES
+   =========================== */
+
+.btn{
+  background:var(--accent);
+  color:white;
+  padding:12px 16px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  margin-top:14px;
+  font-size:1rem;
+  font-weight:600;
+  box-shadow:var(--shadow);
+  transition:0.25s ease;
+}
+
+.btn:hover{
+  background:var(--accent-dark);
+  box-shadow:var(--shadow-hover);
+  transform:translateY(-2px);
+}
+
+.btn.small{
+  padding:7px 10px;
+  font-size:0.85rem;
+}
+
+/* ===========================
+   LINKS
+   =========================== */
+a{
+  color:#3a63b6;
+  text-decoration:none;
+  font-weight:500;
+}
+
+a:hover{
+  text-decoration:underline;
+}
+
+/* ===========================
+   PREGUNTAS / RESPUESTAS
+   =========================== */
+
+.qcard{
+  background:white;
+  padding:16px;
+  border-radius:var(--radius);
+  border:1px solid #e7eff8;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+
+.answers{
+  background:#f7faff;
+  border-radius:10px;
+  padding:12px;
+  border:1px dashed #c5d5ef;
+  margin-top:10px;
+}
+
+.answer{
+  padding:10px 0;
+  border-bottom:1px solid #e0e6f0;
+}
+
+.answer:last-child{
+  border-bottom:none;
+}
+
+/* ===========================
+   SIDEBAR
+   =========================== */
+
+.sidebar{
+  background:white;
+  border-radius:var(--radius);
+  padding:16px;
+  box-shadow:var(--shadow);
+}
+
+/* ===========================
+   FOOTER
+   =========================== */
+
+.footer{
+  background:#1f2636;
+  color:white;
+  padding:18px 0;
+  margin-top:40px;
+}
+
+.footer-inner{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.footer a{
+  color:#a7c3ff;
+}
+
+.footer a:hover{
+  color:white;
+}
+
+/* ===========================
+   RESPONSIVE
+   =========================== */
+
+@media (min-width:900px){
+  main.container{
+    display:grid;
+    grid-template-columns:1fr 300px;
+    gap:20px;
+  }
+}

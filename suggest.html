@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Buzón de sugerencias - ArquiComunidad</title>
+  <link rel="stylesheet" href="estilos.css">
+  <h1 class="brand">
+  <img src="Logo.jpg" alt="logo" class="logo">
+  ArquiComunidad
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <h1 class="brand">ArquiComunidad</h1>
+      <nav><a href="index.html">Volver</a></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>Buzón de sugerencias</h2>
+      <p class="muted">Envía ideas o mejoras para ArquiComunidad.</p>
+
+      <form id="suggForm">
+        <label>Nombre (opcional)</label>
+        <input id="sname" />
+        <label>Sugerencia</label>
+        <textarea id="sbody" required></textarea>
+        <button class="btn" type="submit">Enviar sugerencia</button>
+      </form>
+
+      <h3>Últimas sugerencias</h3>
+      <div id="slist" class="list muted"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© ArquiComunidad</div>
+      <div class="social"><a href="https://www.facebook.com" target="_blank">Facebook</a> | <a href="https://www.instagram.com" target="_blank">Instagram</a></div>
+    </div>
+  </footer>
+
+  <script src="scripts.js"></script>
+  <script>
+    function loadS(){
+      const arr = JSON.parse(localStorage.getItem('arqui_suggest') || '[]');
+      return arr;
+    }
+    function renderS(){
+      const sl = loadS();
+      document.getElementById('slist').innerHTML = sl.length ? sl.map(s=>`<div class="sug"><p>${escapeHtml(s.text)}</p><p class="muted small">por ${escapeHtml(s.name||'Anon')} · ${new Date(s.created).toLocaleString()}</p></div>`).join('') : '<p class="muted">No hay sugerencias aún.</p>';
+    }
+    document.getElementById('suggForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = document.getElementById('sname').value.trim();
+      const text = document.getElementById('sbody').value.trim();
+      const arr = loadS();
+      arr.unshift({ id: Date.now().toString(36), name, text, created: Date.now() });
+      localStorage.setItem('arqui_suggest', JSON.stringify(arr));
+      this.reset();
+      renderS();
+      alert('Gracias por tu sugerencia.');
+    });
+    renderS();
+  </script>
+</body>
+</html>

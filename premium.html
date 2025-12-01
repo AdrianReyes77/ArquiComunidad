@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pregúntale a un Experto - ArquiComunidad</title>
+  <link rel="stylesheet" href="estilos.css">
+  <h1 class="brand">
+  <img src="Logo.jpg" alt="logo" class="logo">
+  ArquiComunidad
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <h1 class="brand">ArquiComunidad</h1>
+      <nav><a href="index.html">Volver</a></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>Pregúntale a un Experto (Premium)</h2>
+      <p class="muted">Servicio de pago para recibir respuesta prioritaria de un experto. Pago simulado (sin conexión real).</p>
+
+      <form id="premiumForm" class="form">
+        <label>Nombre</label>
+        <input id="pname" required />
+        <label>Email</label>
+        <input id="pemail" type="email" required />
+        <label>Título de la consulta</label>
+        <input id="ptitle" required />
+        <label>Descripción</label>
+        <textarea id="pbody" required></textarea>
+
+        <label>Método de pago (simulado)</label>
+        <select id="pmethod">
+          <option>Tarjeta</option>
+          <option>PayPal</option>
+        </select>
+
+        <label>Monto (MXN)</label>
+        <input id="pamount" type="number" value="200" min="1" />
+
+        <button class="btn" type="submit">Pagar y enviar consulta</button>
+      </form>
+
+      <div id="pstatus" class="muted"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© ArquiComunidad</div>
+      <div class="social"><a href="https://www.facebook.com" target="_blank">Facebook</a> | <a href="https://www.instagram.com" target="_blank">Instagram</a></div>
+    </div>
+  </footer>
+
+  <script src="scripts.js"></script>
+  <script>
+    document.getElementById('premiumForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const req = {
+        id: Date.now().toString(36),
+        name: document.getElementById('pname').value.trim(),
+        email: document.getElementById('pemail').value.trim(),
+        title: document.getElementById('ptitle').value.trim(),
+        body: document.getElementById('pbody').value.trim(),
+        method: document.getElementById('pmethod').value,
+        amount: parseFloat(document.getElementById('pamount').value),
+        created: Date.now()
+      };
+      const arr = JSON.parse(localStorage.getItem('arqui_premium') || '[]');
+      arr.push(req);
+      localStorage.setItem('arqui_premium', JSON.stringify(arr));
+      document.getElementById('pstatus').textContent = 'Pago registrado (simulado). Tu consulta fue enviada a expertos.';
+      this.reset();
+    });
+  </script>
+</body>
+</html>

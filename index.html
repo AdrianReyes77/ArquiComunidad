@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ArquiComunidad - Foro de Arquitectura</title>
+  <link rel="stylesheet" href="estilos.css">
+  <h1 class="brand">
+  <img src="Logo.jpg" alt="logo" class="logo">
+  ArquiComunidad
+</h1>
+
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <h1 class="brand">ArquiComunidad</h1>
+      <nav>
+        <a href="index.html">Preguntas</a>
+        <a href="premium.html">Pregúntale a un Experto (Premium)</a>
+        <a href="suggest.html">Buzón de sugerencias</a>
+        <a href="#" id="logoutBtn">Cerrar sesión</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>Preguntas y respuestas</h2>
+
+      <div class="post-form">
+        <h3>Haz una pregunta</h3>
+        <input id="qTitle" placeholder="Título (breve)" />
+        <textarea id="qBody" placeholder="Describe tu pregunta..."></textarea>
+        <button id="postQ" class="btn">Publicar pregunta</button>
+      </div>
+
+      <div id="questionsList" class="list"></div>
+    </section>
+
+    <aside class="panel sidebar">
+      <h3>Buscar</h3>
+      <input id="search" placeholder="Buscar por palabra..." />
+      <h3>Top preguntas</h3>
+      <ul id="topList"></ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© ArquiComunidad</div>
+      <div class="social">
+        <a href="https://www.facebook.com/ujat.mx?locale=es_LA" target="_blank" rel="noopener">Facebook</a> |
+        <a href="https://www.instagram.com/ujat/" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="scripts.js"></script>
+  <script>
+    // session
+    const session = JSON.parse(localStorage.getItem('arqui_session') || 'null');
+    const sessionName = session ? session.username : 'Invitado';
+    document.querySelector('.brand').textContent = `ArquiComunidad · ${sessionName}`;
+
+    document.getElementById('logoutBtn').addEventListener('click', function(e){
+      e.preventDefault();
+      localStorage.removeItem('arqui_session');
+      window.location.href = 'login.html';
+    });
+
+    // Utilities
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).substr(2,5); }
+
+    // Load questions
+    function loadQuestions(){
+      const qs = JSON.parse(localStorage.getItem('arqui_questions') || '[]');
+      return qs.sort((a,b)=>b.created - a.created);
+    }
+
+    function renderQuestions(list = null){
+      const arr = list || loadQuestions();
+      const container = document.getElementById('questionsList');
+      container.innerHTML = '';
+      if (!arr.length) container.innerHTML = '<p class="muted">Aún no hay preguntas. Sé el primero.</p>';
+      arr.forEach(q=>{
+        const card = document.createElement('div');
+        card.className = 'qcard';
+        card.innerHTML = `
+          <h4>${escapeHtml(q.title)}</h4>
+          <p class="muted small">por ${escapeHtml(q.author || 'Anon')} · ${new Date(q.created).toLocaleString()}</p>
+          <p>${escapeHtml(q.body)}</p>
+          <div class="qactions">
+            <button class="btn small" data-id="${q.id}" onclick="toggleAnswers('${q.id}')">Respuestas (${(q.answers||[]).length})</button>
+            <button class="btn small" onclick="showAnswerForm('${q.id}')">Responder</button>
+          </div>
+          <div id="answers-${q.id}" class="answers" style="display:none"></div>
+        `;
+        container.appendChild(card);
+      });
+      renderTop();
+    }
+
+    function renderTop(){
+      const qs = loadQuestions();
+      const top = qs.slice(0,5);
+      const list = document.getElementById('topList');
+      list.innerHTML = top.map(q=>`<li>${escapeHtml(q.title)}</li>`).join('');
+    }
+
+    // posting
+    document.getElementById('postQ').addEventListener('click', function(){
+      const title = document.getElementById('qTitle').value.trim();
+      const body = document.getElementById('qBody').value.trim();
+      if (!title || !body) { alert('Escribe título y pregunta.'); return; }
+      const qs = loadQuestions();
+      qs.push({ id: uid(), title, body, author: session ? session.username : 'Invitado', created: Date.now(), answers: [] });
+      localStorage.setItem('arqui_questions', JSON.stringify(qs));
+      document.getElementById('qTitle').value = '';
+      document.getElementById('qBody').value = '';
+      renderQuestions();
+    });
+
+    // search
+    document.getElementById('search').addEventListener('input', function(e){
+      const term = e.target.value.trim().toLowerCase();
+      const qs = loadQuestions().filter(q => q.title.toLowerCase().includes(term) || q.body.toLowerCase().includes(term));
+      renderQuestions(qs);
+    });
+
+    // answers UI
+    function toggleAnswers(id){
+      const el = document.getElementById('answers-' + id);
+      if (!el) return;
+      if (el.style.display === 'none'){
+        renderAnswers(id);
+        el.style.display = 'block';
+      } else el.style.display = 'none';
+    }
+
+    function renderAnswers(id){
+      const qs = loadQuestions();
+      const q = qs.find(x=>x.id===id);
+      const el = document.getElementById('answers-' + id);
+      if (!q) return;
+      el.innerHTML = `
+        ${(q.answers||[]).map(a=>`<div class="answer"><p>${escapeHtml(a.text)}</p><p class="muted small">por ${escapeHtml(a.author)} · ${new Date(a.created).toLocaleString()}</p></div>`).join('')}
+        <div class="answer-form" id="af-${id}">
+          <textarea id="ans-${id}" placeholder="Tu respuesta..."></textarea>
+          <button class="btn small" onclick="submitAnswer('${id}')">Enviar respuesta</button>
+        </div>
+      `;
+    }
+
+    function showAnswerForm(id){
+      const el = document.getElementById('answers-' + id);
+      if (el.style.display === 'none') {
+        toggleAnswers(id);
+      } else {
+        const txt = document.getElementById('ans-' + id);
+        if (!txt) toggleAnswers(id);
+      }
+    }
+
+    function submitAnswer(id){
+      const textarea = document.getElementById('ans-' + id);
+      const text = textarea ? textarea.value.trim() : '';
+      if (!text) { alert('Escribe una respuesta.'); return; }
+      const qs = loadQuestions();
+      const q = qs.find(x=>x.id===id);
+      q.answers = q.answers || [];
+      q.answers.push({ id: uid(), text, author: session ? session.username : 'Invitado', created: Date.now() });
+      localStorage.setItem('arqui_questions', JSON.stringify(qs));
+      renderAnswers(id);
+      renderQuestions();
+    }
+
+    // safe escape
+    function escapeHtml(s){ return (s+'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    // init
+    renderQuestions();
+  </script>
+</body>
+</html>

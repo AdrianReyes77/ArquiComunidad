@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registro - ArquiComunidad</title>
+  <link rel="stylesheet" href="estilos.css">
+  <h1 class="brand">
+  <img src="Logo.jpg" alt="logo" class="logo">
+  ArquiComunidad
+</head>
+<body>
+  <div class="centered">
+    <div class="card login-box">
+      <h2>Crear cuenta</h2>
+      <form id="regForm">
+        <label>Nombre</label>
+        <input id="name" required />
+        <label>Usuario</label>
+        <input id="username" required />
+        <label>Email</label>
+        <input id="email" type="email" required />
+        <label>Contraseña</label>
+        <input id="password" type="password" required minlength="4" />
+        <button class="btn" type="submit">Registrar</button>
+      </form>
+      <div class="links"><a href="login.html">Volver al login</a></div>
+    </div>
+  </div>
+
+  <script src="scripts.js"></script>
+  <script>
+    document.getElementById('regForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const users = JSON.parse(localStorage.getItem('arqui_users') || '[]');
+      if (users.some(u => u.username === username || u.email === email)) {
+        alert('Usuario o email ya registrado.');
+        return;
+      }
+
+      users.push({ name, username, email, password });
+      localStorage.setItem('arqui_users', JSON.stringify(users));
+      alert('Cuenta creada. Ahora inicia sesión.');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>
